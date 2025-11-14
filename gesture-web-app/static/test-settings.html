@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Settings Test</title>
+    <style>
+        body {
+            margin: 0;
+            padding: 20px;
+            background: #f5f5f5;
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+        }
+        .settings-container {
+            max-width: 900px;
+            margin: 0 auto;
+            padding: 40px 24px;
+        }
+        .settings-header h2 {
+            font-size: 32px;
+            color: #1a1a1a;
+            margin-bottom: 8px;
+        }
+        .settings-section {
+            background: white;
+            border: 1.5px solid #ddd;
+            border-radius: 16px;
+            padding: 24px;
+            margin-top: 20px;
+        }
+        .settings-section h3 {
+            color: #1a1a1a;
+            margin-bottom: 20px;
+        }
+        .settings-item {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 16px;
+            background: #f9f9f9;
+            border-radius: 12px;
+        }
+        .settings-item-content {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+        }
+        .settings-item-icon {
+            width: 48px;
+            height: 48px;
+            background: linear-gradient(135deg, #ff4444, #ff8800);
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        .settings-item-title {
+            font-weight: 600;
+            color: #1a1a1a;
+            margin-bottom: 4px;
+        }
+        .settings-item-description {
+            font-size: 13px;
+            color: #666;
+        }
+        .theme-switch {
+            position: relative;
+            width: 80px;
+            height: 40px;
+        }
+        .theme-switch input {
+            opacity: 0;
+            width: 0;
+            height: 0;
+        }
+        .theme-slider {
+            position: absolute;
+            cursor: pointer;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: linear-gradient(135deg, #ddd, #bbb);
+            border-radius: 40px;
+            transition: 0.4s;
+        }
+        .theme-slider:before {
+            position: absolute;
+            content: "";
+            height: 32px;
+            width: 32px;
+            left: 4px;
+            bottom: 4px;
+            background: white;
+            border-radius: 50%;
+            transition: 0.4s;
+        }
+        input:checked + .theme-slider {
+            background: linear-gradient(135deg, #ff4444, #ff8800);
+        }
+        input:checked + .theme-slider:before {
+            transform: translateX(40px);
+        }
+    </style>
+</head>
+<body>
+    <div class="settings-container">
+        <div class="settings-header">
+            <h2>⚙️ Settings</h2>
+            <p>Customize your experience</p>
+        </div>
+
+        <div class="settings-section">
+            <h3>🎨 Preferences</h3>
+            
+            <div class="settings-item">
+                <div class="settings-item-content">
+                    <div class="settings-item-icon">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="white" style="width: 24px; height: 24px;">
+                            <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                        </svg>
+                    </div>
+                    <div>
+                        <div class="settings-item-title">Dark Mode</div>
+                        <div class="settings-item-description">Toggle between light and dark theme</div>
+                    </div>
+                </div>
+                <label class="theme-switch">
+                    <input type="checkbox" id="darkModeToggle">
+                    <span class="theme-slider"></span>
+                </label>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        console.log('Test settings page loaded successfully!');
+        document.getElementById('darkModeToggle').addEventListener('change', function() {
+            alert('Dark mode toggled: ' + this.checked);
+        });
+    </script>
+</body>
+</html>

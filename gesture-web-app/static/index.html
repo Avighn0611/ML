@@ -1,0 +1,500 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Gesture to Music Maker</title>
+    <link rel="stylesheet" href="/static/styles.css?v=12.0">
+    <link rel="stylesheet" href="/static/settings-theme.css?v=12.0">
+</head>
+<body>
+    <div class="app-container" id="app">
+        <!-- Sidebar -->
+        <aside class="sidebar">
+            <div class="logo">
+                <div class="logo-icon">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor">
+                        <path d="M12 2L2 7v10c0 5.5 3.8 9.7 10 11 6.2-1.3 10-5.5 10-11V7l-10-5z" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                        <path d="M12 22V12M12 12l7-3M12 12l-7-3" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                    </svg>
+                </div>
+                <div class="logo-text">
+                    <h1>GestureMusic</h1>
+                </div>
+            </div>
+            
+            <nav class="nav-menu">
+                <div class="nav-item active">
+                    <span class="nav-icon">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor">
+                            <rect x="2" y="4" width="20" height="16" rx="2" stroke-width="2"/>
+                            <circle cx="12" cy="12" r="3" stroke-width="2"/>
+                        </svg>
+                    </span>
+                    <span>Gesture Music</span>
+                </div>
+            </nav>
+
+            <div class="sidebar-footer">
+                <!-- Dark Mode Toggle -->
+                <div style="padding: 16px; margin-top: auto;">
+                    <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 8px;">
+                        <span style="font-size: 13px; font-weight: 500; color: var(--text-secondary);">Dark Mode</span>
+                        <label style="position: relative; display: inline-block; width: 52px; height: 28px; cursor: pointer;">
+                            <input type="checkbox" id="darkModeToggle" style="opacity: 0; width: 0; height: 0;">
+                            <span id="toggleBg" style="position: absolute; cursor: pointer; top: 0; left: 0; right: 0; bottom: 0; background: #ccc; transition: 0.4s; border-radius: 28px;"></span>
+                            <span id="toggleKnob" style="position: absolute; height: 22px; width: 22px; left: 3px; bottom: 3px; background: white; transition: 0.4s; border-radius: 50%; box-shadow: 0 2px 4px rgba(0,0,0,0.2);"></span>
+                        </label>
+                    </div>
+                </div>
+            </div>
+        </aside>
+
+        <!-- Main Content -->
+        <main class="main-content">
+            <!-- Unified Layout -->
+            <div id="unified-tab" class="content-tab active">
+                <div class="header-bar">
+                    <div class="header-title">
+                        <h2>Gesture to Music Maker</h2>
+                        <p>Control music generation with hand gestures</p>
+                    </div>
+                    <div class="header-actions">
+                        <div class="camera-selector">
+                            <label for="cameraSelect" style="font-size: 12px; color: var(--text-secondary); margin-right: 8px;">Camera:</label>
+                            <select id="cameraSelect" class="camera-select">
+                                <option value="">Select Camera...</option>
+                            </select>
+                            <button class="btn btn-secondary" id="refreshCamerasBtn" title="Refresh camera list" style="padding: 8px 12px; min-width: auto;">
+                                <span>🔄</span>
+                            </button>
+                        </div>
+                        <button class="btn btn-primary" id="startBtn">
+                            <span class="btn-icon">▶</span>
+                            <span>Start Camera</span>
+                        </button>
+                        <button class="btn btn-secondary" id="stopBtn" disabled>
+                            <span class="btn-icon">⏹</span>
+                            <span>Stop Camera</span>
+                        </button>
+                    </div>
+                    <div class="header-status">
+                        <div class="status-indicator">
+                            <span class="status-dot" id="statusDot"></span>
+                            <span class="status-text" id="statusText">Ready</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Unified Content Grid -->
+                <div class="unified-content-grid">
+                    <!-- Left Column: Gesture Recognition -->
+                    <div class="gesture-column">
+                        <div class="section-header">
+                            <h3>Gesture Recognition</h3>
+                        </div>
+                        
+                        <!-- Video Section -->
+                        <div class="video-section">
+                            <div class="video-wrapper">
+                                <div class="video-container">
+                                    <img id="videoStream" src="/video_feed" alt="Video Stream" />
+                                    <div class="video-placeholder" id="videoPlaceholder">
+                                        <div class="placeholder-content">
+                                            <div class="placeholder-icon">📹</div>
+                                            <h3>Camera Stopped</h3>
+                                            <p>Click "Start Camera" to begin gesture recognition</p>
+                                        </div>
+                                    </div>
+                                    <div class="video-overlay"></div>
+                                </div>
+                                <div class="video-footer">
+                                    <span class="recording-indicator" id="liveIndicator">● LIVE</span>
+                                    <div class="video-footer-right">
+                                        <div class="camera-controls">
+                                            <button class="btn-flip" id="flipHBtn" title="Flip horizontally">
+                                                <span>↔️</span>
+                                            </button>
+                                            <button class="btn-flip" id="flipVBtn" title="Flip vertically">
+                                                <span>↕️</span>
+                                            </button>
+                                            <div class="rotation-control">
+                                                <label for="rotationSelect" style="font-size: 11px; margin-right: 4px;">Rotate:</label>
+                                                <select id="rotationSelect" class="rotation-select">
+                                                    <option value="0">0°</option>
+                                                    <option value="90">90°</option>
+                                                    <option value="180">180°</option>
+                                                    <option value="270">270°</option>
+                                                </select>
+                                            </div>
+                                        </div>
+                                        <span class="fps-display">
+                                            <span class="fps-label">FPS:</span>
+                                            <span class="fps-value" id="fpsValue">--</span>
+                                        </span>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Control Panel -->
+                        <div class="control-panel">
+                            <div class="panel-section">
+                                <div class="section-header">
+                                    <h3>Control Status</h3>
+                                </div>
+                                
+                                    <div class="control-value-display">
+                                    <div class="value-label">Current Value</div>
+                                    <div class="value-number" id="controlValue">1.00</div>
+                                    <div class="value-range">
+                                        <div class="range-track">
+                                            <div class="range-fill" id="rangeFill"></div>
+                                        </div>
+                                    </div>
+                                    <div class="range-labels">
+                                        <span>0.0</span>
+                                        <span>1.0</span>
+                                        <span>2.0</span>
+                                    </div>
+                                </div>
+
+                                <div class="status-badges">
+                                    <div class="badge-group">
+                                        <span class="badge-label">Mode:</span>
+                                        <div class="badge" id="statusBadge">
+                                            <span class="badge-dot"></span>
+                                            <span>Inactive</span>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Right Column: Music Generation -->
+                    <div class="music-column">
+                        <div class="section-header">
+                            <h3>Music Generation</h3>
+                        </div>
+                        
+                        <div class="music-container">
+                    <div class="music-section">
+
+                        <!-- Modern Playback Options Header -->
+                        <div class="playback-options-header">
+                            <div class="options-container">
+                                <div class="toggle-buttons">
+                                    <button class="modern-toggle" id="liveModeBtn" data-active="false" title="Automatically apply changes as you make them">
+                                        <span class="toggle-icon">
+                                            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor">
+                                                <circle cx="12" cy="12" r="10" stroke-width="2"/>
+                                                <circle cx="12" cy="12" r="3" fill="currentColor"/>
+                                            </svg>
+                                        </span>
+                                        <span class="toggle-text">Live Mode</span>
+                                    </button>
+                                    <button class="modern-toggle" id="smoothModeBtn" data-active="false" title="Smoothly interpolate parameter changes">
+                                        <span class="toggle-text">Smooth</span>
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Config and Prompts Container -->
+                        <div class="config-prompts-container">
+                            <!-- Prompts Panel -->
+                            <div class="music-panel prompts-panel">
+                                <div class="prompts-header">
+                                    <h3>Music Prompts</h3>
+                                    <button class="add-prompt-btn" onclick="addPromptRow()">
+                                        <svg width="16" height="16" viewBox="0 0 16 16" fill="none">
+                                            <path d="M8 3V13M3 8H13" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+                                        </svg>
+                                        <span>Add Prompt</span>
+                                    </button>
+                                </div>
+                                <div id="prompts-list" class="prompts-list"></div>
+                            </div>
+
+                            <!-- Config Panel -->
+                            <div class="music-panel">
+                            <h3>Configuration</h3>
+                            <div class="music-grid">
+                                <div class="music-input-group">
+                                    <label>Scale</label>
+                                    <div class="custom-dropdown" id="scaleDropdown">
+                                        <div class="dropdown-selected" data-value="C major / A minor">
+                                            <span class="dropdown-text">C major / A minor</span>
+                                            <svg class="dropdown-arrow" width="12" height="8" viewBox="0 0 12 8" fill="none">
+                                                <path d="M1 1L6 6L11 1" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+                                            </svg>
+                                        </div>
+                                        <div class="dropdown-menu">
+                                            <div class="dropdown-option" data-value="C major / A minor">C major / A minor</div>
+                                            <div class="dropdown-option" data-value="D♭ major / B♭ minor">D♭ major / B♭ minor</div>
+                                            <div class="dropdown-option" data-value="D major / B minor">D major / B minor</div>
+                                            <div class="dropdown-option" data-value="E♭ major / C minor">E♭ major / C minor</div>
+                                            <div class="dropdown-option" data-value="E major / C♯/D♭ minor">E major / C♯/D♭ minor</div>
+                                            <div class="dropdown-option" data-value="F major / D minor">F major / D minor</div>
+                                            <div class="dropdown-option" data-value="G♭ major / E♭ minor">G♭ major / E♭ minor</div>
+                                            <div class="dropdown-option" data-value="G major / E minor">G major / E minor</div>
+                                            <div class="dropdown-option" data-value="A♭ major / F minor">A♭ major / F minor</div>
+                                            <div class="dropdown-option" data-value="A major / F♯/G♭ minor">A major / F♯/G♭ minor</div>
+                                            <div class="dropdown-option" data-value="B♭ major / G minor">B♭ major / G minor</div>
+                                            <div class="dropdown-option" data-value="B major / G♯/A♭ minor">B major / G♯/A♭ minor</div>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="music-input-group">
+                                    <label>Mode</label>
+                                    <div class="custom-dropdown" id="modeDropdown">
+                                        <div class="dropdown-selected" data-value="Quality">
+                                            <span class="dropdown-text">Quality</span>
+                                            <svg class="dropdown-arrow" width="12" height="8" viewBox="0 0 12 8" fill="none">
+                                                <path d="M1 1L6 6L11 1" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+                                            </svg>
+                                        </div>
+                                        <div class="dropdown-menu">
+                                            <div class="dropdown-option" data-value="Quality">Quality</div>
+                                            <div class="dropdown-option" data-value="Diversity">Diversity</div>
+                                            <div class="dropdown-option" data-value="Vocalization">Vocalization</div>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="music-input-group knob-group">
+                                    <label>BPM</label>
+                                    <div class="rotary-knob" id="bpmKnob" data-min="60" data-max="200" data-value="120" data-step="1">
+                                        <svg class="knob-svg" viewBox="0 0 120 120">
+                                            <defs>
+                                                <radialGradient id="knobBodyGrad">
+                                                    <stop offset="0%" style="stop-color:#e8e8e8"/>
+                                                    <stop offset="50%" style="stop-color:#f5f5f5"/>
+                                                    <stop offset="100%" style="stop-color:#d0d0d0"/>
+                                                </radialGradient>
+                                            </defs>
+                                            <!-- Outer ring -->
+                                            <circle class="knob-outer" cx="60" cy="60" r="52" fill="#333" opacity="0.1"/>
+                                            <!-- Indicator ticks -->
+                                            <g class="knob-ticks" transform="translate(60,60)"></g>
+                                            <!-- Track -->
+                                            <circle class="knob-track" cx="60" cy="60" r="45" fill="none" stroke="#ddd" stroke-width="3"/>
+                                            <!-- Progress arc -->
+                                            <circle class="knob-progress" cx="60" cy="60" r="45"/>
+                                            <!-- Knob body -->
+                                            <circle class="knob-body" cx="60" cy="60" r="38" fill="url(#knobBodyGrad)"/>
+                                            <!-- Center indicator line -->
+                                            <line class="knob-indicator" x1="60" y1="60" x2="60" y2="28" stroke="#ff4444" stroke-width="3" stroke-linecap="round"/>
+                                        </svg>
+                                        <div class="knob-value">120</div>
+                                    </div>
+                                </div>
+                                <div class="music-input-group knob-group">
+                                    <label>Guidance</label>
+                                    <div class="rotary-knob" id="guidanceKnob" data-min="0" data-max="6" data-value="4" data-step="0.1">
+                                        <svg class="knob-svg" viewBox="0 0 120 120">
+                                            <circle class="knob-outer" cx="60" cy="60" r="52" fill="#333" opacity="0.1"/>
+                                            <g class="knob-ticks" transform="translate(60,60)"></g>
+                                            <circle class="knob-track" cx="60" cy="60" r="45" fill="none" stroke="#ddd" stroke-width="3"/>
+                                            <circle class="knob-progress" cx="60" cy="60" r="45"/>
+                                            <circle class="knob-body" cx="60" cy="60" r="38" fill="url(#knobBodyGrad)"/>
+                                            <line class="knob-indicator" x1="60" y1="60" x2="60" y2="28" stroke="#ff4444" stroke-width="3" stroke-linecap="round"/>
+                                        </svg>
+                                        <div class="knob-value">4.0</div>
+                                    </div>
+                                </div>
+                                <div class="music-input-group knob-group">
+                                    <label>Density</label>
+                                    <div class="rotary-knob" id="densityKnob" data-min="0" data-max="1" data-value="0.5" data-step="0.1">
+                                        <svg class="knob-svg" viewBox="0 0 120 120">
+                                            <circle class="knob-outer" cx="60" cy="60" r="52" fill="#333" opacity="0.1"/>
+                                            <g class="knob-ticks" transform="translate(60,60)"></g>
+                                            <circle class="knob-track" cx="60" cy="60" r="45" fill="none" stroke="#ddd" stroke-width="3"/>
+                                            <circle class="knob-progress" cx="60" cy="60" r="45"/>
+                                            <circle class="knob-body" cx="60" cy="60" r="38" fill="url(#knobBodyGrad)"/>
+                                            <line class="knob-indicator" x1="60" y1="60" x2="60" y2="28" stroke="#ff4444" stroke-width="3" stroke-linecap="round"/>
+                                        </svg>
+                                        <div class="knob-value">0.5</div>
+                                    </div>
+                                </div>
+                                <div class="music-input-group knob-group">
+                                    <label>Brightness</label>
+                                    <div class="rotary-knob" id="brightnessKnob" data-min="0" data-max="1" data-value="0.5" data-step="0.1">
+                                        <svg class="knob-svg" viewBox="0 0 120 120">
+                                            <circle class="knob-outer" cx="60" cy="60" r="52" fill="#333" opacity="0.1"/>
+                                            <g class="knob-ticks" transform="translate(60,60)"></g>
+                                            <circle class="knob-track" cx="60" cy="60" r="45" fill="none" stroke="#ddd" stroke-width="3"/>
+                                            <circle class="knob-progress" cx="60" cy="60" r="45"/>
+                                            <circle class="knob-body" cx="60" cy="60" r="38" fill="url(#knobBodyGrad)"/>
+                                            <line class="knob-indicator" x1="60" y1="60" x2="60" y2="28" stroke="#ff4444" stroke-width="3" stroke-linecap="round"/>
+                                        </svg>
+                                        <div class="knob-value">0.5</div>
+                                    </div>
+                                </div>
+                                <div class="music-input-group knob-group">
+                                    <label>Temperature</label>
+                                    <div class="rotary-knob" id="tempKnob" data-min="0" data-max="3" data-value="1.1" data-step="0.1">
+                                        <svg class="knob-svg" viewBox="0 0 120 120">
+                                            <circle class="knob-outer" cx="60" cy="60" r="52" fill="#333" opacity="0.1"/>
+                                            <g class="knob-ticks" transform="translate(60,60)"></g>
+                                            <circle class="knob-track" cx="60" cy="60" r="45" fill="none" stroke="#ddd" stroke-width="3"/>
+                                            <circle class="knob-progress" cx="60" cy="60" r="45"/>
+                                            <circle class="knob-body" cx="60" cy="60" r="38" fill="url(#knobBodyGrad)"/>
+                                            <line class="knob-indicator" x1="60" y1="60" x2="60" y2="28" stroke="#ff4444" stroke-width="3" stroke-linecap="round"/>
+                                        </svg>
+                                        <div class="knob-value">1.1</div>
+                                    </div>
+                                </div>
+                                <div class="music-input-group knob-group">
+                                    <label>Top K</label>
+                                    <div class="rotary-knob" id="topkKnob" data-min="1" data-max="100" data-value="40" data-step="1">
+                                        <svg class="knob-svg" viewBox="0 0 120 120">
+                                            <circle class="knob-outer" cx="60" cy="60" r="52" fill="#333" opacity="0.1"/>
+                                            <g class="knob-ticks" transform="translate(60,60)"></g>
+                                            <circle class="knob-track" cx="60" cy="60" r="45" fill="none" stroke="#ddd" stroke-width="3"/>
+                                            <circle class="knob-progress" cx="60" cy="60" r="45"/>
+                                            <circle class="knob-body" cx="60" cy="60" r="38" fill="url(#knobBodyGrad)"/>
+                                            <line class="knob-indicator" x1="60" y1="60" x2="60" y2="28" stroke="#ff4444" stroke-width="3" stroke-linecap="round"/>
+                                        </svg>
+                                        <div class="knob-value">40</div>
+                                    </div>
+                                </div>
+                                <div class="music-input-group knob-group">
+                                    <label>Steps</label>
+                                    <div class="rotary-knob" id="stepsKnob" data-min="1" data-max="20" data-value="5" data-step="1">
+                                        <svg class="knob-svg" viewBox="0 0 120 120">
+                                            <circle class="knob-outer" cx="60" cy="60" r="52" fill="#333" opacity="0.1"/>
+                                            <g class="knob-ticks" transform="translate(60,60)"></g>
+                                            <circle class="knob-track" cx="60" cy="60" r="45" fill="none" stroke="#ddd" stroke-width="3"/>
+                                            <circle class="knob-progress" cx="60" cy="60" r="45"/>
+                                            <circle class="knob-body" cx="60" cy="60" r="38" fill="url(#knobBodyGrad)"/>
+                                            <line class="knob-indicator" x1="60" y1="60" x2="60" y2="28" stroke="#ff4444" stroke-width="3" stroke-linecap="round"/>
+                                        </svg>
+                                        <div class="knob-value">5</div>
+                                    </div>
+                                </div>
+                                <div class="music-input-group knob-group">
+                                    <label>Delay</label>
+                                    <div class="rotary-knob" id="delayKnob" data-min="0.05" data-max="2" data-value="0.1" data-step="0.05">
+                                        <svg class="knob-svg" viewBox="0 0 120 120">
+                                            <circle class="knob-outer" cx="60" cy="60" r="52" fill="#333" opacity="0.1"/>
+                                            <g class="knob-ticks" transform="translate(60,60)"></g>
+                                            <circle class="knob-track" cx="60" cy="60" r="45" fill="none" stroke="#ddd" stroke-width="3"/>
+                                            <circle class="knob-progress" cx="60" cy="60" r="45"/>
+                                            <circle class="knob-body" cx="60" cy="60" r="38" fill="url(#knobBodyGrad)"/>
+                                            <line class="knob-indicator" x1="60" y1="60" x2="60" y2="28" stroke="#ff4444" stroke-width="3" stroke-linecap="round"/>
+                                        </svg>
+                                        <div class="knob-value">0.1</div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="music-checkboxes">
+                                <button class="toggle-button" id="muteBassToggle" data-active="false">
+                                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor">
+                                        <path d="M9 18V5l12-2v13M9 13l12-2" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                                        <circle cx="6" cy="18" r="3" stroke-width="2"/>
+                                        <circle cx="18" cy="16" r="3" stroke-width="2"/>
+                                    </svg>
+                                    <span>Mute Bass</span>
+                                </button>
+                                <button class="toggle-button" id="muteDrumsToggle" data-active="false">
+                                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor">
+                                        <path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm0 18c-4.42 0-8-3.58-8-8s3.58-8 8-8 8 3.58 8 8-3.58 8-8 8z" stroke-width="2"/>
+                                        <circle cx="12" cy="12" r="4" stroke-width="2"/>
+                                    </svg>
+                                    <span>Mute Drums</span>
+                                </button>
+                                <button class="toggle-button" id="onlyBassDrumsToggle" data-active="false">
+                                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor">
+                                        <path d="M9 18V5l12-2v13" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                                        <circle cx="6" cy="18" r="3" stroke-width="2"/>
+                                        <circle cx="18" cy="16" r="3" stroke-width="2"/>
+                                    </svg>
+                                    <span>Only Bass/Drums</span>
+                                </button>
+                                <!-- Hidden checkboxes for compatibility -->
+                                <input type="checkbox" id="muteBassCheck" style="display: none;">
+                                <input type="checkbox" id="mutedrumsCheck" style="display: none;">
+                                <input type="checkbox" id="onlyBassDrumsCheck" style="display: none;">
+                            </div>
+
+                            <div class="music-input-group seed-input-group">
+                                <label>
+                                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" style="display: inline-block; vertical-align: middle; margin-right: 6px; opacity: 0.6;">
+                                        <circle cx="12" cy="12" r="10" stroke-width="2"/>
+                                        <path d="M12 6v6l4 2" stroke-width="2" stroke-linecap="round"/>
+                                    </svg>
+                                    Seed (0 = random)
+                                </label>
+                                <input type="number" id="seedInput" class="music-text-input seed-input" value="0" min="0" placeholder="Enter seed or leave 0 for random">
+                            </div>
+                        </div>
+                        </div>
+
+                        <!-- Playback Controls -->
+                        <div class="music-controls">
+                            <button class="btn btn-primary" id="playBtn" onclick="startMusic()">
+                                <span class="btn-icon">▶</span> Play
+                            </button>
+                            <button class="btn btn-secondary" id="pauseBtn" onclick="pauseMusic()" disabled>
+                                <span class="btn-icon">⏸</span> Pause
+                            </button>
+                            <button class="btn btn-secondary" id="stopBtn" onclick="stopMusic()" disabled>
+                                <span class="btn-icon">⏹</span> Stop
+                            </button>
+                        </div>
+                        </div>
+
+                        <!-- Status -->
+                        <div class="music-status">
+                            <span id="musicStatus">Ready</span>
+                        </div>
+                    </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <script src="/static/theme.js?v=10.0"></script>
+    <script src="/static/script.js?v=10.0"></script>
+    <script src="/static/music.js?v=10.0"></script>
+    
+    <script>
+    // Dark Mode Toggle
+    const toggle = document.getElementById('darkModeToggle');
+    const toggleBg = document.getElementById('toggleBg');
+    const toggleKnob = document.getElementById('toggleKnob');
+    const app = document.getElementById('app');
+    
+    toggle.addEventListener('change', function() {
+        if (this.checked) {
+            toggleBg.style.background = 'linear-gradient(135deg, #ff4444, #ff8800)';
+            toggleKnob.style.transform = 'translateX(24px)';
+            app.setAttribute('data-theme', 'dark');
+            localStorage.setItem('theme', 'dark');
+        } else {
+            toggleBg.style.background = '#ccc';
+            toggleKnob.style.transform = 'translateX(0)';
+            app.setAttribute('data-theme', 'light');
+            localStorage.setItem('theme', 'light');
+        }
+    });
+    
+    // Check saved theme on load
+    if (localStorage.getItem('theme') === 'dark') {
+        toggle.checked = true;
+        toggleBg.style.background = 'linear-gradient(135deg, #ff4444, #ff8800)';
+        toggleKnob.style.transform = 'translateX(24px)';
+        app.setAttribute('data-theme', 'dark');
+    }
+    </script>
+</body>
+</html>
+
+
+
+
+
